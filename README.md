@@ -6,26 +6,28 @@ dependencies. It ships no image of its own: **qits-gateway serves it via Quinoa*
 repository as a git submodule at its ui-dir and packaging the bundle into the gateway build.
 
 Nothing here is a demo harness. The two packages arrive as tarballs from `qits-artifacts`, and
-every other dependency arrives through that service's pull-through cache of npmjs.
+every other dependency arrives through `qits-platform-mirror`'s pull-through cache of npmjs.
 
 ## The .npmrc
 
 One committed file, routing and nothing else:
 
 ```ini
-registry=http://localhost:8081/artifacts/npm/npmjs/     # everything, through the cache
+registry=http://localhost:8082/artifacts/npm/npmjs/     # everything, through the cache
 @qits:registry=http://localhost:8081/artifacts/npm/npm/ # ours, from the hosted repository
 ```
 
-**No credential, and none is needed.** qits-artifacts requires and reads none in either direction;
+**No credential, and none is needed.** Neither registry requires or reads one in either direction;
 the `_authToken` line the library repos' pipelines carry exists only because the npm *CLI* refuses
 to `publish` with no credential configured — a pre-flight that never reaches the wire. Nothing here
 publishes, and an install has no such pre-flight, so there is nothing to carry.
 
-`localhost:8081` is the local platform's host-published qits-artifacts port, and it serves the one
-consumer the file exists for: **a developer on the deployment host**, dialling it directly inside
-the trusted surface. CI overrides the file with environment, and the gateway's build consumes a
-bundle that was built where the registry is reachable — nothing else ever reads it.
+The two ports are two services since the byte-plane split: `localhost:8082` is the local platform's
+host-published `qits-platform-mirror`, which holds the npmjs cache, and `localhost:8081` is
+`qits-artifacts`, which hosts the `@qits` scope. They serve the one consumer the file exists for:
+**a developer on the deployment host**, dialling them directly inside the trusted surface. CI
+overrides the file with environment, and the gateway's build consumes a bundle that was built where
+the registries are reachable — nothing else ever reads it.
 
 Access from anywhere else goes through the gateway's usual session auth and is out of scope.
 
