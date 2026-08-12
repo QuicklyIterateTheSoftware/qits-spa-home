@@ -1,6 +1,6 @@
 {
   "name": "qits-spa-home",
-  "version": "2026.812.153353",
+  "version": "2026.812.153442",
   "private": true,
   "description": "The platform's landing page: an Angular application that consumes @qits/ui-components and @qits/angular from qits' own npm registry. It ships no image — qits-gateway serves it via Quinoa.",
   "license": "MIT",
