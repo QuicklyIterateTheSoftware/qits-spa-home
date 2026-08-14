@@ -13,8 +13,8 @@ every other dependency arrives through `qits-platform-mirror`'s pull-through cac
 One committed file, routing and nothing else:
 
 ```ini
-registry=http://localhost:8082/artifacts/npm/npmjs/     # everything, through the cache
-@qits:registry=http://localhost:8081/artifacts/npm/npm/ # ours, from the hosted repository
+registry=http://mirror.dev.localhost:8080/artifacts/npm/npmjs/       # everything, through the cache
+@qits:registry=http://registry.dev.localhost:8080/artifacts/npm/npm/ # ours, from the hosted repository
 ```
 
 **No credential, and none is needed.** Neither registry requires or reads one in either direction;
@@ -22,12 +22,12 @@ the `_authToken` line the library repos' pipelines carry exists only because the
 to `publish` with no credential configured — a pre-flight that never reaches the wire. Nothing here
 publishes, and an install has no such pre-flight, so there is nothing to carry.
 
-The two ports are two services since the byte-plane split: `localhost:8082` is the local platform's
-host-published `qits-platform-mirror`, which holds the npmjs cache, and `localhost:8081` is
-`qits-artifacts`, which hosts the `@qits` scope. They serve the one consumer the file exists for:
-**a developer on the deployment host**, dialling them directly inside the trusted surface. CI
-overrides the file with environment, and the gateway's build consumes a bundle that was built where
-the registries are reachable — nothing else ever reads it.
+The two names are two services since the byte-plane split: `mirror.dev.localhost:8080` is the local
+platform's host-published `qits-platform-mirror`, which holds the npmjs cache, and
+`registry.dev.localhost:8080` is `qits-artifacts`, which hosts the `@qits` scope. They serve the
+one consumer the file exists for: **a developer on the deployment host**, dialling them through the
+edge inside the trusted surface. CI overrides the file with environment, and the gateway's build
+consumes a bundle that was built where the registries are reachable — nothing else ever reads it.
 
 Access from anywhere else goes through the gateway's usual session auth and is out of scope.
 
@@ -38,8 +38,8 @@ pipeline sets `npm_config_registry` / `npm_config_@qits:registry` from `$QITS_NP
 spelled in the recipe.
 
 **The lockfile is the exception, because npm gives no other option.** npm pins a full resolved URL
-per package, so `package-lock.json` names `localhost:8081` roughly seven hundred times, and `npm
-ci` fetches tarballs by that URL without ever asking the configured registry for them — the
+per package, so `package-lock.json` names `mirror.dev.localhost:8080` roughly seven hundred times,
+and `npm ci` fetches tarballs by that URL without ever asking the configured registry for them — the
 environment override above does not reach them. Inside a step container that address does not
 exist. The paths are identical on both addresses, so the pipeline's first act is to replace the
 *origin* of every `resolved` in its own clone, derived from `$QITS_NPM_PROXY_URL`, and then run
@@ -182,6 +182,6 @@ this repository — one hop, and the next `SoftwareRelease` is this repo's own.
 Two facts in that file are easy to get backwards, and both are commented in place. The trigger
 matches `repository` and **never** `branch`, because `SoftwareRelease.branch` is the *source* branch
 that was released and is never `main`. And the origin swap runs **both ways**: in, so npm can
-resolve, and back out to `localhost:8081`, so the committed lockfile keeps the developer-host
-convention. The train stops after this repository: `qits-gateway` consumes it as a gitlink, not as a
-manifest range, and no trigger file declares that edge.
+resolve, and back out to `registry.dev.localhost:8080`, so the committed lockfile keeps the
+developer-host convention. The train stops after this repository: `qits-gateway` consumes it as a
+gitlink, not as a manifest range, and no trigger file declares that edge.
