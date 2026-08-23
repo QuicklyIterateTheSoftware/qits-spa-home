@@ -2,11 +2,11 @@ import { provideBrowserGlobalErrorListeners, type ApplicationConfig } from '@ang
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideQitsIntegration, withFeatureCapture } from '@qits/angular';
-import { provideQitsNavigation } from '@qits/ui-components';
+import { provideQitsNavigation, provideQitsProjects } from '@qits/ui-components';
 import { routes } from './app.routes';
 
 /**
- * Five providers, in @qits/angular's documented order, and each one is required by another:
+ * Six providers, in @qits/angular's documented order, and each one is required by another:
  *
  * - `provideBrowserGlobalErrorListeners` funnels genuinely-global errors and unhandled rejections
  *   into the `ErrorHandler` that `provideQitsIntegration` replaces. Without it the integration's
@@ -25,6 +25,12 @@ import { routes } from './app.routes';
  *
  * Everything here is inert until `initQitsIntegration` (main.ts) finds a relay in
  * `api/config.json` — see public/api/config.json for what this deployment currently reports.
+ * - `provideQitsProjects` puts the project picker in the chrome's top-left slot, where the wordmark
+ *   was, from one `GET /projects/api/projects`. Every resource on this platform belongs to a
+ *   project, so which one is open is the outermost fact about a page rather than a filter inside
+ *   one of them — above the links, because it scopes them. It also installs the library's default
+ *   scope, which carries a pick in `?project=` on the current URL; the pages here do not read that
+ *   parameter yet, and the picker is the chrome's regardless of which of them have been scoped.
  */
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -33,5 +39,6 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch()),
     provideQitsIntegration(withFeatureCapture()),
     provideQitsNavigation(),
+    provideQitsProjects(),
   ],
 };
