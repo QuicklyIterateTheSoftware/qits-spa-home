@@ -1,7 +1,6 @@
 event: SoftwareRelease
 when:
-  - repository: { exact: qits-integrations-angular }
-    packageType: { exact: npm }
+  - packageType: { exact: npm }
     packageName: { exact: "@qits/angular" }
 steps:
   - image: qits/build-images/node-base:latest
