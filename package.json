@@ -24,7 +24,7 @@
     "@angular/router": "^21.2.0",
     "@ngrx/signals": "^21.1.0",
     "@qits/angular": "^2026.830.133217",
-    "@qits/ui-components": "^2026.823.60205",
+    "@qits/ui-components": "^2026.830.133629",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
